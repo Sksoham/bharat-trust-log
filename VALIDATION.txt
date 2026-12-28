@@ -1,0 +1,44 @@
+Bharat Trust Log V5 — local validation, 28 December 2026
+Tests run under Node.js on Windows. Cloud snapshot tests use a PostgreSQL query-interface mock, not a deployed database. Frontend tests use mocked rendering; V4 spatial UI was exercised in a real browser. These benchmarks measure in-memory Merkle algorithms on synthetic leaves, not hosted service performance or database writes. Live Gemini, free Render, real cross-device QR and independently deployed remote monitors are pending.\n
+> bharat-trust-log@5.0.0 test
+> node --test
+
+✔ Durable cloud snapshot rehydrates the exact signed log identity, certificate IDs and proof after restart (103.9539ms)
+✔ Durable commit failure or competing instance fails closed without acknowledging unpersisted events (136.0819ms)
+✔ Cloud snapshot rejects changed signed event commitment instead of creating replacement keys (65.7477ms)
+✔ Two individually configured web observers retain and export separate pinned observations and identify equivocation (76.1198ms)
+✔ Merkle inclusion and consistency for all sizes and positions through 40 leaves (166.5384ms)
+✔ Issue, tamper, correct, revoke, retain prior proof, monitor growth and fork (44.9701ms)
+✔ In-process HTTP handler: issue, verification, downloads, explanation and conflict (37.4008ms)
+✔ Standalone browser verifier script: Web Crypto verifies genuine bytes and rejects edited bytes (44.964ms)
+✔ Spatial tree renders exact committed nodes, edges, hashes and selected path (2.8641ms)
+✔ Spatial renderer paints selected live data, responds to rotation and zoom, and disposes listeners (2.8272ms)
+✔ Frontend module renders independent workspaces, tree, QR lookup and verified evidence (90.5708ms)
+✔ QR byte mode independently reconstructs locator data and validates all Reed-Solomon syndromes (7.58ms)
+✔ Interactive Merkle tree uses genuine root and full proof even when collapsed (6.5641ms)
+✔ Public endpoints: route separation, seeded records, protected signing and QR locator (59.4305ms)
+✔ Gemini integration sends only sanitized evidence, supports fallback and never changes verdict (1.1455ms)
+✔ Standalone monitor verifies pinned observations, growth, rollback and conflicting roots (29.1835ms)
+✔ Seven real attack scenarios discriminate exact failure modes and leave log unchanged (64.7918ms)
+✔ PDF xref offsets, QR hyperlink, attached original bundle and printed scope (44.529ms)
+✔ Independent monitor agent persists retained checkpoint and exports fork evidence without overwriting trusted observation (62.1692ms)
+✔ V3 HTTP endpoints expose PDF, attack scenarios and validated latest observation in public read-only mode (74.8135ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4679.4066
+
+> bharat-trust-log@5.0.0 benchmark
+> node benchmark.mjs
+
+┌─────────┬────────┬────────┬──────────────┬────────────────┬─────────────────┬────────────┬───────────────────┬────────┬───────────────────┐
+│ (index) │ leaves │ rootMs │ proofBuildMs │ verificationMs │ inclusionHashes │ proofBytes │ consistencyHashes │ passed │ consistencyPassed │
+├─────────┼────────┼────────┼──────────────┼────────────────┼─────────────────┼────────────┼───────────────────┼────────┼───────────────────┤
+│ 0       │ 1000   │ 4.55   │ 6.24         │ 0.404          │ 10              │ 320        │ 9                 │ true   │ true              │
+│ 1       │ 10000  │ 66.28  │ 39.27        │ 0.09           │ 14              │ 448        │ 12                │ true   │ true              │
+│ 2       │ 100000 │ 537.48 │ 582.92       │ 0.212          │ 17              │ 544        │ 14                │ true   │ true              │
+└─────────┴────────┴────────┴──────────────┴────────────────┴─────────────────┴────────────┴───────────────────┴────────┴───────────────────┘
