@@ -1,0 +1,29 @@
+# Separate follow-up Blueprint: deploy after the issuer service has a real HTTPS URL
+# and you independently obtain its trusted public key file.
+services:
+  - type: web
+    name: btl-observer-a
+    runtime: docker
+    plan: free
+    dockerCommand: node monitor-service.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: BTL_MONITOR_NAME
+        value: A
+      - key: BTL_LOG_URL
+        sync: false
+      - key: BTL_MONITOR_KEYS_JSON
+        sync: false
+  - type: web
+    name: btl-observer-b
+    runtime: docker
+    plan: free
+    dockerCommand: node monitor-service.mjs
+    healthCheckPath: /api/health
+    envVars:
+      - key: BTL_MONITOR_NAME
+        value: B
+      - key: BTL_LOG_URL
+        sync: false
+      - key: BTL_MONITOR_KEYS_JSON
+        sync: false
