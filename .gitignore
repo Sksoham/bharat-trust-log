@@ -1,0 +1,12 @@
+data/
+node_modules/
+.env
+*.sqlite*
+*.private.json
+trusted-keys.json
+*.log
+.env.*
+monitor-*.json
+*.status.json
+*.conflict.json
+*.tmp
