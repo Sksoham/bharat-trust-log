@@ -1,0 +1,9 @@
+data/
+node_modules/
+.git/
+.env*
+*.sqlite*
+*.private.json
+trusted-keys.json
+test/
+*.zip
