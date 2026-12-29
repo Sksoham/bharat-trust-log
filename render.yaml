@@ -18,7 +18,7 @@ services:
           name: bharat-trust-log-db
           property: connectionString
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.5-flash-lite
     # Add GEMINI_API_KEY privately in the dashboard, only after deciding usage scope.
 databases:
   - name: bharat-trust-log-db
