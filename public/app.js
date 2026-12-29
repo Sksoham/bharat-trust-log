@@ -5,6 +5,7 @@ let labScenarios=[],labResult=null,labSelected='document',labRecord='',externalC
 let treeMode='3d',camera=newCamera(),spatialCleanup=null;
 let presenterCode=sessionStorage.getItem('btl.presenter')||'';
 const roles={issuer:{label:'Issuer',icon:'IS',home:'overview',nav:[['overview','◈','Trust dashboard'],['issue','＋','Issue certificate'],['records','▤','Record lifecycle'],['tree','⌘','Merkle explorer']]},citizen:{label:'Citizen',icon:'CV',home:'verify',nav:[['verify','✓','Verify evidence'],['lookup','▦','Find by QR / ID']]},monitor:{label:'Monitor',icon:'LM',home:'monitors',nav:[['monitors','◉','Monitor console'],['tree','⌘','Merkle explorer']]}};
+roles.issuer.nav.splice(1,0,['demo','▶','Guided demo']);
 roles.issuer.nav.splice(3,0,['lab','!','Attack lab']);
 roles.monitor.nav.splice(1,0,['lab','!','Attack lab']);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -71,7 +72,7 @@ function monitorV3(){
 
 function trustCore(){
  const cp=state.checkpoint?.body,root=cp?.root||'',count=cp?.size||0;
- return `<section class="hero trust-hero"><div class="trust-hero-copy"><div class="tag"><span class="status-dot"></span> LIVE TRANSPARENCY LOG</div><h2>Proof that stays <br>with the citizen.</h2><p>Digitally signed records. A committed history. Portable evidence that anyone with trusted keys can verify.</p><div class="hero-actions">${button(count?'Verify a demo certificate':'Issue your first certificate',count?'demo-start':'new','hero-primary')}${button('Explore the Merkle tree','open-tree','hero-secondary')}</div><div class="hero-trust-meta"><span>Ed25519 signatures</span><span>SHA-256 commitments</span></div></div><div class="trust-visual"><div class="scene-grid" aria-hidden="true"></div><div class="trust-scene" aria-hidden="true"><div class="core-orbit orbit-a"></div><div class="core-orbit orbit-b"></div><div class="core-orbit orbit-c"></div><div class="core-glow"></div><div class="core-platform"></div><div class="core-float"><div class="trust-cube"><div class="cube-face front"><div class="cube-shield">&#10003;</div><span>VERIFIABLE</span></div><div class="cube-face right"><i></i><i></i><i></i><b>SHA-256</b></div><div class="cube-face top"><div class="cube-diagram"><i></i><i></i><i></i><i></i></div></div><div class="cube-face left"></div><div class="cube-face bottom"></div><div class="cube-face back"></div></div></div><div class="orbit-node node-issuer"><span>01</span><b>Issuer</b></div><div class="orbit-node node-citizen"><span>02</span><b>Citizen</b></div><div class="orbit-node node-monitor"><span>03</span><b>Monitor</b></div></div><div class="hero-checkpoint"><div><small>COMMITTED EVENTS</small><strong>${count}</strong></div><div><small>CHECKPOINT ROOT</small><strong class="mono">${esc(root.slice(0,12)||'—')}${root?'…':''}</strong></div><span class="hero-check-signed"><span class="status-dot"></span> Signed</span></div></div></section>`;
+ return `<section class="hero trust-hero"><div class="trust-hero-copy"><div class="tag"><span class="status-dot"></span> LIVE TRANSPARENCY LOG</div><h2>Proof that stays <br>with the citizen.</h2><p>Digitally signed records. A committed history. Portable evidence that anyone with trusted keys can verify.</p><div class="hero-actions">${button(count?'Start two-minute demo':'Issue your first certificate',count?'open-demo':'new','hero-primary')}${button('Explore the Merkle tree','open-tree','hero-secondary')}</div><div class="hero-trust-meta"><span>Ed25519 signatures</span><span>SHA-256 commitments</span></div></div><div class="trust-visual"><div class="scene-grid" aria-hidden="true"></div><div class="trust-scene" aria-hidden="true"><div class="core-orbit orbit-a"></div><div class="core-orbit orbit-b"></div><div class="core-orbit orbit-c"></div><div class="core-glow"></div><div class="core-platform"></div><div class="core-float"><div class="trust-cube"><div class="cube-face front"><div class="cube-shield">&#10003;</div><span>VERIFIABLE</span></div><div class="cube-face right"><i></i><i></i><i></i><b>SHA-256</b></div><div class="cube-face top"><div class="cube-diagram"><i></i><i></i><i></i><i></i></div></div><div class="cube-face left"></div><div class="cube-face bottom"></div><div class="cube-face back"></div></div></div><div class="orbit-node node-issuer"><span>01</span><b>Issuer</b></div><div class="orbit-node node-citizen"><span>02</span><b>Citizen</b></div><div class="orbit-node node-monitor"><span>03</span><b>Monitor</b></div></div><div class="hero-checkpoint"><div><small>COMMITTED EVENTS</small><strong>${count}</strong></div><div><small>CHECKPOINT ROOT</small><strong class="mono">${esc(root.slice(0,12)||'—')}${root?'…':''}</strong></div><span class="hero-check-signed"><span class="status-dot"></span> Signed</span></div></div></section>`;
 }
 function overviewV4(){
  const html=overviewV2().replace(/<section class="hero">[\s\S]*?<\/section>/,trustCore());
@@ -84,7 +85,64 @@ function splitViewScene(evidence){
  const a=evidence?.A?.body,b=evidence?.B?.body;if(!a||!b)return '';
  return `<div class="fork-stage"><div class="fork-stage-head"><div><small>SIGNED CHECKPOINT COMPARISON</small><h3>Two views of the same log</h3></div><span>${a.size} events / ${b.size} events</span></div><div class="fork-model"><div class="fork-side"><div class="fork-tower fork-a" aria-hidden="true"><i></i><i></i><i></i><div class="tower-cap">A</div></div><strong>View A</strong><code>${esc(a.root.slice(0,12))}…</code></div><div class="fork-break"><span>≠</span><b>ROOT MISMATCH</b></div><div class="fork-side"><div class="fork-tower fork-b" aria-hidden="true"><i></i><i></i><i></i><div class="tower-cap">B</div></div><strong>View B</strong><code>${esc(b.root.slice(0,12))}…</code></div></div><p>Both roots are from the signed observations below. The 3D stacks illustrate their divergence.</p></div>`;
 }
-const pages={overview:['Overview',overviewV4],issue:['Issue certificate',issuePage],records:['Record lifecycle',recordsPage],verify:['Verify evidence',verifyV2],lookup:['QR / record lookup',lookupPage],monitors:['Monitor console',monitorV3],lab:['Attack lab',labPage],tree:['Merkle explorer',treePage]};
+const scenes=[
+ ['original','Can a student prove what was issued?','A student submits an income certificate for a scholarship. Check the saved receipt against the issuer and log keys.'],
+ ['document','What if the income changes?','Only the income changes in this copy. The original commitment stays signed, so the document check should catch the difference.'],
+ ['historical','Is an authentic receipt still current?','Here is a separate record. Compare its first receipt with the latest signed event this server has seen.'],
+ ['fork','What if the log tells two stories?','In this controlled simulation, two observers compare signed checkpoints. The same log at the same size should have one root.']
+];
+let rehearsal=[],scene=0,running=false;
+function expectedDemo(id,x){
+ if(id==='fork')return x.comparison.conflict===true;
+ const checks=x.result.checks;
+ if(x.baseline.verdict!=='VERIFIED'||checks.length!==4)return false;
+ if(id==='document')return x.result.verdict==='FAILED'&&checks.some(c=>c.id==='CHECK-02')&&checks.every(c=>c.ok===(c.id!=='CHECK-02'));
+ return x.result.verdict==='VERIFIED'&&checks.every(c=>c.ok)&&(id!=='historical'||(x.latest?.proofVerified&&x.latest.isHistorical));
+}
+async function runRehearsal(){
+ if(running)return;
+ running=true;rehearsal=[];scene=0;render();
+ const recordId=state.records.find(r=>r.action!=='REVOKED')?.id;
+ try{
+  for(const [scenario] of scenes){
+   const start=performance.now();
+   try{
+    const data=await api('/api/lab/run','POST',{scenario,recordId});
+    const ms=Math.round(performance.now()-start);
+    if(scenario==='document'&&rehearsal[0]?.data?.originalBundle.record!==data.originalBundle.record)throw Error('The original changed or was unavailable. Run again.');
+    rehearsal.push({scenario,ms,matched:expectedDemo(scenario,data),data});
+   }catch(e){rehearsal.push({scenario,matched:false,error:e.message});}
+   if(page==='demo')render();
+  }
+ }finally{running=false;if(page==='demo')render();}
+}
+function sceneEvidence(x){
+ const pair=(a,b,c,d)=>`<div class="split"><div class="notice"><strong>${a}</strong><p class="mono">${esc(String(b))}</p></div><div class="notice"><strong>${c}</strong><p class="mono">${esc(String(d))}</p></div></div>`;
+ if(x.kind==='conflict'){
+  const {A,B}=x.evidence;
+  return pair('View A · '+A.body.size+' events',A.body.root.slice(0,18)+'…','View B · '+B.body.size+' events',B.body.root.slice(0,18)+'…')+
+   `<p>Signature A · ${x.comparison.signedA?'valid':'invalid'} &nbsp; Signature B · ${x.comparison.signedB?'valid':'invalid'}</p><h3>${x.comparison.conflict?'Signed split view detected':'Conflict unconfirmed'}</h3><p>Detection requires observers to share their views. This simulation leaves the real log unchanged.</p>`;
+ }
+ const saved=JSON.parse(x.originalBundle.record);
+ const summary=x.scenario.id==='historical'?pair('Saved receipt','v'+x.version+' · '+x.result.action,'Latest server view',x.latest?'v'+x.latest.version+' · '+x.latest.action:'Unavailable'):pair('Signed income',money(saved.income),'Submitted income',money(JSON.parse(x.submittedRecord).income));
+ return summary+`<div class="table-wrap"><table><tbody>${x.result.checks.map(c=>`<tr><td>${esc(c.name)}</td><td><strong>${c.ok?'✓ PASS':'✕ FAIL'}</strong></td></tr>`).join('')}</tbody></table></div>`;
+}
+function demoPage(){
+ const [id,title,intro]=scenes[scene],row=rehearsal[scene],complete=!running&&rehearsal.length===scenes.length;
+ const tabs=scenes.map(([,name],i)=>button((i+1)+' · '+['Original','Altered copy','History','Split view'][i],'demo-scene',i===scene?'primary small':'small','data-step="'+i+'" aria-pressed="'+(i===scene)+'"')).join('');
+ const launch=button(running?'Checking '+rehearsal.length+'/4…':complete?'Run again':'Run four checks','demo-run','primary',running?'disabled':'');
+ const outcomes=['Receipt verified','Changed income detected','Earlier version verified','Conflicting roots detected'];
+ return head('Two-minute demo','Synthetic scholarship case · Read-only simulations',launch)+
+ `<section class="lab-hero"><div><span class="tag">STEP ${scene+1} / 4 · ${['0:00','0:30','1:00','1:30'][scene]}</span><h2>${title}</h2><p>${intro}</p></div><div class="lab-hero-stat"><strong>${rehearsal.filter(r=>r.matched).length}/4</strong><span>Expected outcomes</span><small>${running?'Running':complete?'Run complete':'Ready to run'}</small></div></section>
+ <div class="actions">${tabs}</div>`+
+ card(row?(row.matched?outcomes[scene]:'Review this result'):'Evidence',row?.data?sceneEvidence(row.data):`<p>${esc(row?.error||(running?'Waiting for verification…':'Select Run four checks to test the saved records.'))}</p>`,
+ row?.ms!=null?'Request and response · '+row.ms+' ms including network':'',
+ scene<3?button('Next →','demo-scene','primary small','data-step="'+(scene+1)+'"'):button('Back to start','demo-scene','small','data-step="0"'))+
+ `<div class="actions">${complete?button('Download run report','demo-report','small'):''}${rehearsal[0]?.matched?button('Open original & save recovery kit','load-version','small','data-id="'+esc(rehearsal[0].data.recordId)+'" data-version="'+rehearsal[0].data.version+'"'):''}</div>`+
+ card('Judge questions',`<details><summary>What happens if the portal goes offline?</summary><p>A previously saved recovery kit holds the receipt and verifier. Check the public keys independently before relying on the result.</p></details><details><summary>Can this prove someone’s income?</summary><p>It shows what was signed and logged. The issuer must validate the income. Later changes require a fresh status check.</p></details><details><summary>Does Gemini decide whether a record passes?</summary><p>No. Signature, document and Merkle checks determine the verdict. Gemini can explain the result.</p></details>`);
+}
+
+const pages={demo:['Guided demo',demoPage],overview:['Overview',overviewV4],issue:['Issue certificate',issuePage],records:['Record lifecycle',recordsPage],verify:['Verify evidence',verifyV2],lookup:['QR / record lookup',lookupPage],monitors:['Monitor console',monitorV3],lab:['Attack lab',labPage],tree:['Merkle explorer',treePage]};
 function render(){if(!state)return;spatialCleanup?.();spatialCleanup=null;const p=pages[page]||pages.overview;$('#crumb').textContent=p[0];updateNav();const access=state.publicMode?`<div class="access-strip"><div><strong>${state.authorized?'Presenter mode enabled':'Public synthetic demo · viewer access'}</strong><p>${state.authorized?'Demo mutation controls are enabled.':'Verify existing evidence; presenter access is required to add demo records or monitor checkpoints.'}</p></div>${button(state.authorized?'Lock presenter access':'Unlock presenter access',state.authorized?'lock-access':'access','small')}</div>`:'';content.innerHTML=access+p[1]();if(page==='tree'&&treeMode==='3d'&&treeData?.tree){const canvas=$('#merkle-space');if(canvas&&typeof canvas.getContext==='function')spatialCleanup=attachSpatial(canvas,treeData.tree,camera,treeNode?.id,node=>{treeNode=node;render();},{zoom:$('#tree-zoom'),zoomLabel:$('#tree-zoom-label'),reset:$('#tree-camera-reset')});}if(state.publicMode&&!state.authorized)content.querySelectorAll('[data-action="new"],[data-action="correct"],[data-action="revoke"],[data-action="capture"],[data-action="fork"],#issue-form button[type="submit"]').forEach(b=>{b.disabled=true;b.title='Unlock presenter access to change synthetic demo records.';});}
 async function loadBundle(id,version){bundle=await api(`/api/records/${id}/bundle${version?'?version='+version:''}`);recordText=bundle.record;result=null;explanation=null;navigate('verify');await doVerify();}
 async function doVerify(){if(!bundle)throw Error('Load a bundle first');recordText=$('#record-bytes')?.value??recordText;result=await api('/api/verify','POST',{bundle,record:recordText});explanation=null;render();toast(result.verdict==='VERIFIED'?'All integrity checks passed.':'Mismatch detected. Review failed checks.');}
@@ -123,6 +181,10 @@ case 'download-conflict':save('btl-conflict-evidence.json',fork);break;
 case 'verify-conflict':{const c=await api('/api/monitors/verify-conflict','POST',fork);toast(c.conflict?'Independent conflict check passed.':'Conflict evidence rejected.',!c.conflict);break;}
 case 'lookup':navigate('lookup');break;
 case 'demo-start':{const r=state.records.find(r=>r.action!=='REVOKED')||state.records[0];if(r)await loadBundle(r.id,r.version);else navigate('issue');break;}
+case 'open-demo':navigate('demo');break;
+case 'demo-run':await runRehearsal();break;
+case 'demo-scene':scene=Number(el.dataset.step);render();window.scrollTo({top:0,behavior:'instant'});break;
+case 'demo-report':if(!running&&rehearsal.length===4)save('bharattrust-demo.json',{scope:'Synthetic scenarios. Timings include network and response parsing.',results:rehearsal});break;
 case 'open-lab':navigate('lab');break;
 case 'lab-select':labSelected=el.dataset.scenario;labResult=null;render();break;
 case 'lab-run':el.disabled=true;el.textContent='Running checks...';labRecord=$('#lab-record')?.value||labRecord;try{labResult=await api('/api/lab/run','POST',{scenario:labSelected,recordId:labRecord||undefined});render();toast('Cryptographic scenario completed.');}catch(err){render();throw err;}break;
